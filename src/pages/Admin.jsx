@@ -8,6 +8,7 @@ import PhotosPanel from './admin/PhotosPanel.jsx'
 import CategoriesPanel from './admin/CategoriesPanel.jsx'
 import EnquiriesPanel from './admin/EnquiriesPanel.jsx'
 import SettingsPanel from './admin/SettingsPanel.jsx'
+import AccountPanel from './admin/AccountPanel.jsx'
 
 export default function Admin() {
   const { admin, loading, logout } = useAuth()
@@ -44,6 +45,7 @@ export default function Admin() {
     ['categories', 'Categories'],
     ['enquiries', `Enquiries${newCount ? ' · ' + newCount : ''}`],
     ['settings', 'Settings'],
+    ['account', 'Account'],
   ]
 
   return (
@@ -68,6 +70,7 @@ export default function Admin() {
       {tab === 'categories' && <CategoriesPanel categories={categories} reload={loadSite} />}
       {tab === 'enquiries' && <EnquiriesPanel enquiries={enquiries} reload={loadEnquiries} />}
       {tab === 'settings' && <SettingsPanel settings={site?.settings} reload={loadSite} />}
+      {tab === 'account' && <AccountPanel />}
     </div>
   )
 }

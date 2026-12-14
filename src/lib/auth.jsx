@@ -10,6 +10,6 @@ export function AuthProvider({ children }) {
   useEffect(() => { refresh() }, [refresh])
   const login = useCallback(async (email, password) => { const me = await api.post('auth/login', { email, password }); setAdmin(me); return me }, [])
   const logout = useCallback(async () => { await api.post('auth/logout'); setAdmin(null) }, [])
-  return <AuthCtx.Provider value={{ admin, loading, login, logout }}>{children}</AuthCtx.Provider>
+  return <AuthCtx.Provider value={{ admin, loading, login, logout, refresh }}>{children}</AuthCtx.Provider>
 }
 export function useAuth() { const c = useContext(AuthCtx); if (!c) throw new Error('useAuth outside provider'); return c }

@@ -82,6 +82,42 @@ export async function route(req, res) {
       return sendJson(res, 200, { admin: { id: admin.sub, email: admin.email, name: admin.name, role: admin.role } })
     }
 
+    // ---------------- ACCOUNT (self-service: own name / password) ----------------
+    if (parts[0] === 'account' && parts.length === 1 && (method === 'PATCH' || method === 'PUT')) {
+      if (!requireAuth()) return
+      const b = await readBody(req)
+      const me = (await query('SELECT * FROM admins WHERE id = $1', [admin.sub])).rows[0]
+      if (!me) return sendError(res, 404, 'Account not found.')
+
+      const wantsName = b.name !== undefined
+      const newName = wantsName ? str(b.name, 160) : null
+      if (wantsName && !newName) return sendError(res, 400, 'Name cannot be empty.')
+
+      const newPassword = typeof b.new_password === 'string' ? b.new_password : ''
+      const wantsPassword = newPassword.length > 0
+      if (wantsPassword && newPassword.length < 8) return sendError(res, 400, 'New password must be at least 8 characters.')
+
+      if (!wantsName && !wantsPassword) return sendError(res, 400, 'Nothing to update.')
+
+      // Any change to the account must be confirmed with the current password.
+      const current = typeof b.current_password === 'string' ? b.current_password : ''
+      if (!current || !(await verifyPassword(current, me.password_hash))) {
+        return sendError(res, 401, 'Your current password is incorrect.')
+      }
+
+      const fields = []; const vals = []; let i = 1
+      if (wantsName) { fields.push(`name = $${i++}`); vals.push(newName) }
+      if (wantsPassword) { fields.push(`password_hash = $${i++}`); vals.push(await hashPassword(newPassword)) }
+      vals.push(admin.sub)
+      const row = (await query(
+        `UPDATE admins SET ${fields.join(', ')} WHERE id = $${i} RETURNING id, email, name, role`,
+        vals,
+      )).rows[0]
+      // Keep the session cookie in sync with the new name (and refresh expiry).
+      issueSession(res, row)
+      return sendJson(res, 200, { admin: row })
+    }
+
     // ---------------- CATEGORIES ----------------
     if (parts[0] === 'categories') {
       if (parts.length === 1 && method === 'GET') {

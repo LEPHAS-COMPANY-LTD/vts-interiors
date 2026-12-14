@@ -27,9 +27,8 @@ export default function Home() {
               <button className="btn btn-outline" onClick={() => open('')}><WhatsAppIcon /> Free Quotation</button>
             </div>
           </div>
-          <div className="hero-photo">
-            <span className="tag">Fitted kitchens</span>
-            <img src="/hero.jpg" alt="A VTS Interiors fitted kitchen with a decorative window and custom cabinetry" />
+          <div className="hero-photo" style={{ aspectRatio: '1 / 1', background: 'var(--espresso)' }}>
+            <img src="/brand-hero.jpg" alt="VTS Interiors — cozy, modern interiors: kitchens, wardrobes, roofing and finishing" style={{ objectPosition: 'center' }} />
           </div>
         </div>
       </section>
